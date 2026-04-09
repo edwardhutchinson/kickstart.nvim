@@ -102,7 +102,7 @@ vim.g.have_nerd_font = false
 vim.o.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
+vim.o.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -225,6 +225,12 @@ vim.keymap.set('i', 'kj', '<Esc>', { desc = 'Exit insert mode' })
 -- Exit visual mode with jk or kj
 vim.keymap.set('v', 'jk', '<Esc>', { desc = 'Exit visual mode' })
 vim.keymap.set('v', 'kj', '<Esc>', { desc = 'Exit visual mode' })
+
+-- Close the current buffer
+vim.keymap.set('n', '<leader>bd', '<CMD>bd<CR>', { desc = '[B]uffer [D]elete' })
+
+-- Close all buffers EXCEPT the current one
+vim.keymap.set('n', '<leader>ba', '<CMD>%bd|e#|bd#<CR>', { desc = 'Close [B]uffers [A]ll (except current)' })
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
@@ -611,7 +617,22 @@ require('lazy').setup({
         -- clangd = {},
         -- gopls = {},
         -- pyright = {},
-        -- rust_analyzer = {},
+        rust_analyzer = {},
+        -- Python
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              analysis = {
+                autoSearchPaths = true,
+                useLibraryCodeForTypes = true,
+                typeCheckingMode = 'basic',
+              },
+            },
+          },
+        },
+        ruff = {
+          on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+        },
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
         --    https://github.com/pmizio/typescript-tools.nvim
@@ -705,7 +726,7 @@ require('lazy').setup({
       formatters_by_ft = {
         lua = { 'stylua' },
         -- Conform can also run multiple formatters sequentially
-        -- python = { "isort", "black" },
+        python = { 'ruff_organize_imports', 'ruff_format' },
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
@@ -886,7 +907,7 @@ require('lazy').setup({
       highlight = { enable = true },
       install = {
         prefer_git = true, -- Don't use the tree-sitter CLI
-        compilers = { "clang", "gcc" }, -- Explicitly tell it which compilers to use
+        compilers = { 'clang', 'gcc' }, -- Explicitly tell it which compilers to use
       },
     },
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter-intro`
@@ -957,7 +978,7 @@ require('lazy').setup({
   --    This is the easiest way to modularize your config.
   --
   --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-{ import = 'custom.plugins' },
+  { import = 'custom.plugins' },
   --
   -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
   -- Or use telescope!
